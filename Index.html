@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sheriff Account Centre</title>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --card: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.12);
+    --accent: #00d4ff;
+    --accent2: #7b5cff;
+    --success: #00e676;
+    --text: #e8f0ff;
+    --muted: #8b9bb4;
+    --danger: #ff4d6d;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 20%,rgba(0,212,255,.15) 0%,transparent 50%),
+      radial-gradient(ellipse at 80% 80%,rgba(123,92,255,.12) 0%,transparent 50%);
+  }
+  .screen{display:none;min-height:100dvh;padding:20px;animation:fadeIn .35s ease}
+  .screen.active{display:flex;flex-direction:column}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Login */
+  #login-screen{justify-content:center;align-items:center}
+  .login-card{
+    width:100%;max-width:380px;background:var(--card);
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border:1px solid var(--border);border-radius:24px;padding:36px 28px;
+    box-shadow:0 20px 60px rgba(0,0,0,.4)
+  }
+  .logo{text-align:center;margin-bottom:28px}
+  .logo-icon{
+    width:64px;height:64px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-radius:18px;display:flex;align-items:center;justify-content:center;
+    font-size:28px;margin:0 auto 14px;box-shadow:0 8px 24px rgba(0,212,255,.3)
+  }
+  .logo h1{font-size:20px;font-weight:700;letter-spacing:.5px}
+  .logo p{color:var(--muted);font-size:13px;margin-top:4px}
+  .form-group{margin-bottom:18px}
+  .form-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
+  .form-group input,.form-group select{
+    width:100%;padding:14px 16px;background:rgba(0,0,0,.3);
+    border:1px solid var(--border);border-radius:14px;color:var(--text);
+    font-size:16px;outline:none;transition:border .2s,box-shadow .2s
+  }
+  .form-group input:focus,.form-group select:focus{
+    border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,.15)
+  }
+  .btn{
+    width:100%;padding:15px;border:none;border-radius:14px;font-size:16px;
+    font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .15s
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#001018;box-shadow:0 8px 24px rgba(0,212,255,.35)
+  }
+  .error-msg{color:var(--danger);font-size:13px;text-align:center;margin-top:12px;min-height:20px;opacity:0;transition:opacity .3s}
+  .error-msg.show{opacity:1}
+  .demo-note{text-align:center;font-size:12px;color:var(--muted);margin-top:18px;opacity:.7}
+
+  /* Header */
+  .header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 20px}
+  .header-left{display:flex;align-items:center;gap:12px}
+  .menu-btn,.icon-btn{
+    width:40px;height:40px;border-radius:12px;background:var(--card);
+    border:1px solid var(--border);display:flex;align-items:center;
+    justify-content:center;font-size:18px;cursor:pointer;position:relative
+  }
+  .brand{font-weight:700;font-size:15px;letter-spacing:.4px}
+  .header-right{display:flex;align-items:center;gap:10px}
+  .badge{
+    position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;
+    background:var(--danger);border-radius:50%;font-size:10px;
+    display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 3px
+  }
+  .avatar{
+    width:40px;height:40px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:14px;color:#001018
+  }
+
+  .welcome{font-size:20px;font-weight:600;margin-bottom:22px}
+  .welcome span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+  .glass-card{
+    background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid var(--border);border-radius:20px;padding:22px;margin-bottom:16px
+  }
+  .balance-label{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .balance-amount{font-size:30px;font-weight:700;letter-spacing:-.5px}
+  .balance-amount .currency{font-size:17px;color:var(--muted);margin-right:4px}
+  .info-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--border);margin-top:12px}
+  .info-row:first-of-type{border-top:none;margin-top:0;padding-top:0}
+  .info-label{font-size:13px;color:var(--muted)}
+  .info-value{font-size:14px;font-weight:500}
+
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 10px;text-align:center}
+  .stat-value{font-size:16px;font-weight:700;color:var(--accent)}
+  .stat-label{font-size:11px;color:var(--muted);margin-top:4px}
+
+  .section-title{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.8px}
+  .activity-list{max-height:260px;overflow-y:auto}
+  .activity-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+  .activity-item:last-child{border-bottom:none}
+  .activity-icon{
+    width:40px;height:40px;border-radius:12px;display:flex;align-items:center;
+    justify-content:center;font-size:16px;flex-shrink:0
+  }
+  .activity-icon.success{background:rgba(0,230,118,.12);color:var(--success)}
+  .activity-icon.withdraw{background:rgba(255,77,109,.12);color:var(--danger)}
+  .activity-icon.login{background:rgba(0,212,255,.12);color:var(--accent)}
+  .activity-info{flex:1;min-width:0}
+  .activity-title{font-size:14px;font-weight:500}
+  .activity-time{font-size:12px;color:var(--muted)}
+  .activity-amount{font-size:14px;font-weight:600;white-space:nowrap}
+  .activity-amount.plus{color:var(--success)}
+  .activity-amount.minus{color:var(--danger)}
+
+  .back-btn{display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--text);font-size:16px;font-weight:500;cursor:pointer;margin-bottom:20px;padding:4px 0}
+
+  /* Side menu */
+  .side-menu{
+    position:fixed;top:0;left:0;width:280px;height:100%;background:rgba(12,16,28,.97);
+    backdrop-filter:blur(30px);border-right:1px solid var(--border);
+    transform:translateX(-100%);transition:transform .3s ease;z-index:60;padding:24px 18px
+  }
+  .side-menu.open{transform:translateX(0)}
+  .side-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55;opacity:0;pointer-events:none;transition:opacity .3s}
+  .side-overlay.show{opacity:1;pointer-events:auto}
+  .side-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+  .side-header h3{font-size:16px}
+  .close-menu{background:none;border:none;color:var(--text);font-size:22px;cursor:pointer}
+  .menu-item{
+    display:flex;align-items:center;gap:14px;padding:14px 12px;border-radius:14px;
+    cursor:pointer;font-size:15px;font-weight:500;margin-bottom:6px;transition:background .2s
+  }
+  .menu-item:hover,.menu-item.active{background:rgba(0,212,255,.1)}
+  .menu-item span{font-size:18px}
+
+  /* Toast & overlay */
+  .toast{
+    position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(90px);
+    background:rgba(0,230,118,.95);color:#001018;padding:13px 22px;border-radius:12px;
+    font-weight:600;font-size:14px;z-index:100;transition:transform .3s ease;pointer-events:none;max-width:90%;text-align:center
+  }
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast.error{background:rgba(255,77,109,.95)}
+  .overlay{position:fixed;inset:0;background:rgba(10,14,23,.7);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50}
+  .overlay.show{display:flex}
+  .spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Password modal */
+  .modal{
+    position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;z-index:70;padding:20px
+  }
+  .modal.show{display:flex}
+  .modal-card{
+    width:100%;max-width:360px;background:var(--card);border:1px solid var(--border);
+    border-radius:20px;padding:28px 24px;backdrop-filter:blur(24px)
+  }
+  .modal-card h3{margin-bottom:20px;font-size:18px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" class="screen active">
+  <div class="login-card">
+    <div class="logo">
+      <div class="logo-icon">💎</div>
+      <h1>SHERIFF ACCOUNT CENTRE</h1>
+      <p>Secure Portal Login</p>
+    </div>
+    <div class="form-group">
+      <label>User ID</label>
+      <input type="text" id="user-id" placeholder="Enter User ID" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter Password">
+    </div>
+    <button class="btn btn-primary" onclick="handleLogin()">LOGIN</button>
+    <div class="error-msg" id="login-error">Invalid credentials</div>
+    <p class="demo-note">Demo • ID: 78 • Pass: hi (or your changed password)</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard-screen" class="screen">
+  <div class="header">
+    <div class="header-left">
+      <div class="menu-btn" onclick="openMenu()">☰</div>
+      <div class="brand">SHERIFF ACCOUNT CENTRE</div>
+    </div>
+    <div class="header-right">
+      <div class="icon-btn" onclick="showNotifications()">
+        🔔
+        <span class="badge" id="notif-badge" style="display:none">0</span>
+      </div>
+      <div class="avatar">S</div>
+    </div>
+  </div>
+
+  <div class="welcome">Welcome to <span>Sheriff Account Centre</span></div>
+
+  <div class="glass-card">
+    <div class="balance-label">Current Balance</div>
+    <div class="balance-amount">
+      <span class="currency">KSh</span>
+      <span id="balance-display">124,580.00</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Phone Number</span>
+      <span class="info-value">+254 712 345 678</span>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value" id="stat-week">—</div>
+      <div class="stat-label">Activity</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-deposits">0</div>
+      <div class="stat-label">Logins</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-withdraws">0</div>
+      <div class="stat-label">Withdrawals</div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" style="margin-bottom:20px" onclick="showWithdraw()">💸 Withdraw Funds</button>
+
+  <div class="section-title">Recent Activity</div>
+  <div class="glass-card" style="padding:8px 16px">
+    <div class="activity-list" id="activity-list">
+      <div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">No activity yet</div>
+    </div>
+  </div>
+</div>
+
+<!-- WITHDRAW -->
+<div id="withdraw-screen" class="screen">
+  <button class="back-btn" onclick="showDashboard()">← Back</button>
+  <div class="welcome" style="margin-bottom:18px">Withdraw Funds</div>
+
+  <div class="glass-card">
+    <div class="info-row" style="padding-top:0">
+      <span class="info-label">Available Balance</span>
+      <span class="info-value" style="font-size:17px;font-weight:700">KSh <span id="wd-balance">124,580.00</span></span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Phone Number</span>
+      <span class="info-value">+254 712 345 678</span>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Amount (KSh)</label>
+    <input type="number" id="withdraw-amount" placeholder="Enter amount" min="1">
+  </div>
+  <div class="form-group">
+    <label>Method</label>
+    <select id="withdraw-method">
+      <option>M-PESA</option>
+      <option>Airtel Money</option>
+      <option>Bank Transfer</option>
+    </select>
+  </div>
+
+  <button class="btn btn-primary" onclick="requestWithdraw()">Request Withdrawal</button>
+  <p class="demo-note">*Demo only — Admin will be notified via WhatsApp / SMS</p>
+</div>
+
+<!-- Side Menu -->
+<div class="side-overlay" id="side-overlay" onclick="closeMenu()"></div>
+<div class="side-menu" id="side-menu">
+  <div class="side-header">
+    <h3>Menu</h3>
+    <button class="close-menu" onclick="closeMenu()">✕</button>
+  </div>
+  <div class="menu-item" onclick="showDashboard();closeMenu()">
+    <span>🏠</span> Dashboard
+  </div>
+  <div class="menu-item" onclick="showWithdraw();closeMenu()">
+    <span>💸</span> Withdraw Funds
+  </div>
+  <div class="menu-item" onclick="openPasswordModal();closeMenu()">
+    <span>🔐</span> Change Password
+  </div>
+  <div class="menu-item" onclick="logout()">
+    <span>🚪</span> Logout
+  </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal" id="password-modal">
+  <div class="modal-card">
+    <h3>Change Password</h3>
+    <div class="form-group">
+      <label>Current Password</label>
+      <input type="password" id="current-pass">
+    </div>
+    <div class="form-group">
+      <label>New Password</label>
+      <input type="password" id="new-pass">
+    </div>
+    <div class="form-group">
+      <label>Confirm New Password</label>
+      <input type="password" id="confirm-pass">
+    </div>
+    <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+    <button class="btn" style="margin-top:10px;background:transparent;border:1px solid var(--border);color:var(--text)" onclick="closePasswordModal()">Cancel</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"><div class="spinner"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== STATE =====
+  let currentPassword = localStorage.getItem('sheriff_pass') || 'hi';
+  let balance = 124580;
+  let activities = JSON.parse(localStorage.getItem('sheriff_activities') || '[]');
+  let notifications = JSON.parse(localStorage.getItem('sheriff_notifs') || '[]');
+  let notifCount = notifications.length;
+
+  const ADMIN_NUMBER = '254785539042'; // without +
+  const USER_PHONE = '+254 712 345 678';
+
+  // ===== HELPERS =====
+  function formatMoney(n) {
+    return n.toLocaleString('en-KE', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function nowTime() {
+    const d = new Date();
+    return d.toLocaleString('en-KE', {hour:'2-digit', minute:'2-digit', day:'numeric', month:'short'});
+  }
+  function showToast(msg, isError=false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (isError ? ' error show' : ' show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+  }
+  function saveState() {
+    localStorage.setItem('sheriff_pass', currentPassword);
+    localStorage.setItem('sheriff_activities', JSON.stringify(activities));
+    localStorage.setItem('sheriff_notifs', JSON.stringify(notifications));
+  }
+
+  // ===== LOGIN =====
+  function handleLogin() {
+    const id = document.getElementById('user-id').value.trim();
+    const pass = document.getElementById('password').value;
+    const err = document.getElementById('login-error');
+
+    if (id === '78' && pass === currentPassword) {
+      err.classList.remove('show');
+      document.getElementById('overlay').classList.add('show');
+
+      // Real-time activity + notification
+      addActivity('Login', 'Successful login', 'login', null);
+      addNotification('New login detected');
+
+      setTimeout(() => {
+        document.getElementById('overlay').classList.remove('show');
+        document.getElementById('login-screen').classList.remove('active');
+        document.getElementById('dashboard-screen').classList.add('active');
+        renderDashboard();
+        showToast('Welcome to Sheriff Account Centre');
+      }, 700);
+    } else {
+      err.classList.add('show');
+      setTimeout(() => err.classList.remove('show'), 2500);
+    }
+  }
+
+  document.getElementById('password').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleLogin();
+  });
+
+  // ===== ACTIVITIES & NOTIFICATIONS =====
+  function addActivity(title, subtitle, type, amount) {
+    activities.unshift({
+      title,
+      subtitle,
+      type,
+      amount,
+      time: nowTime()
+    });
+    if (activities.length > 30) activities.pop();
+    saveState();
+  }
+
+  function addNotification(text) {
+    notifications.unshift({text, time: nowTime()});
+    notifCount = notifications.length;
+    updateBadge();
+    saveState();
+  }
+
+  function updateBadge() {
+    const badge = document.getElementById('notif-badge');
+    if (notifCount > 0) {
+      badge.style.display = 'flex';
+      badge.textContent = notifCount > 9 ? '9+' : notifCount;
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+
+  function showNotifications() {
+    if (notifications.length === 0) {
+      showToast('No new notifications');
+      return;
+    }
+    const latest = notifications.slice(0, 5).map(n => `• ${n.text} (${n.time})`).join('\n');
+    showToast(latest);
+    // Clear after viewing
+    notifications = [];
+    notifCount = 0;
+    updateBadge();
+    saveState();
+  }
+
+  function renderActivities() {
+    const list = document.getElementById('activity-list');
+    if (activities.length === 0) {
+      list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">No activity yet</div>';
+      return;
+    }
+    list.innerHTML = activities.map(a => {
+      let iconClass = 'login', icon = '🔑', amountHtml = '';
+      if (a.type === 'withdraw') {
+        iconClass = 'withdraw'; icon = '↑';
+        amountHtml = `<div class="activity-amount minus">-KSh ${formatMoney(a.amount)}</div>`;
+      } else if (a.type === 'topup') {
+        iconClass = 'success'; icon = '↓';
+        amountHtml = `<div class="activity-amount plus">+KSh ${formatMoney(a.amount)}</div>`;
+      } else {
+        amountHtml = '';
+      }
+      return `
+        <div class="activity-item">
+          <div class="activity-icon ${iconClass}">${icon}</div>
+          <div class="activity-info">
+            <div class="activity-title">${a.title}</div>
+            <div class="activity-time">${a.time}</div>
+          </div>
+          ${amountHtml}
+        </div>`;
+    }).join('');
+  }
+
+  function renderDashboard() {
+    document.getElementById('balance-display').textContent = formatMoney(balance);
+    document.getElementById('wd-balance').textContent = formatMoney(balance);
+    document.getElementById('stat-withdraws').textContent = activities.filter(a => a.type === 'withdraw').length;
+    document.getElementById('stat-deposits').textContent = activities.filter(a => a.type === 'login').length;
+    document.getElementById('stat-week').textContent = activities.length;
+    renderActivities();
+    updateBadge();
+  }
+
+  // ===== WITHDRAW + ADMIN NOTIFY =====
+  function requestWithdraw() {
+    const amount = parseFloat(document.getElementById('withdraw-amount').value);
+    const method = document.getElementById('withdraw-method').value;
+
+    if (!amount || amount <= 0) {
+      showToast('Enter a valid amount', true);
+      return;
+    }
+    if (amount > balance) {
+      showToast('Insufficient balance', true);
+      return;
+    }
+
+    document.getElementById('overlay').classList.add('show');
+
+    setTimeout(() => {
+      // Update balance & activity (real-time)
+      balance -= amount;
+      addActivity('Withdrawal', method + ' • Pending', 'withdraw', amount);
+      addNotification(`Withdrawal of KSh ${formatMoney(amount)} requested`);
+
+      document.getElementById('overlay').classList.remove('show');
+      document.getElementById('withdraw-amount').value = '';
+      renderDashboard();
+
+      showToast('Request sent • Notifying admin…');
+
+      // Notify admin via WhatsApp (primary) + SMS fallback
+      const msg = encodeURIComponent(
+        `🚨 SHERIFF ACCOUNT CENTRE – Withdrawal Request\n\n` +
+        `Amount: KSh ${formatMoney(amount)}\n` +
+        `Method: ${method}\n` +
+        `User Phone: ${USER_PHONE}\n` +
+        `User ID: 78\n` +
+        `Time: ${nowTime()}\n\n` +
+        `Please process this request.`
+      );
+
+      // Try WhatsApp first
+      const waUrl = `https://wa.me/${ADMIN_NUMBER}?text=${msg}`;
+      // Also prepare SMS
+      const smsUrl = `sms:+${ADMIN_NUMBER}?body=${msg}`;
+
+      // Open WhatsApp (works on phone & most desktops)
+      setTimeout(() => {
+        window.open(waUrl, '_blank');
+        // Optional: also offer SMS
+        // window.open(smsUrl, '_blank');
+      }, 600);
+
+    }, 900);
+  }
+
+  // ===== NAVIGATION =====
+  function showDashboard() {
+    document.getElementById('withdraw-screen').classList.remove('active');
+    document.getElementById('dashboard-screen').classList.add('active');
+    renderDashboard();
+  }
+  function showWithdraw() {
+    document.getElementById('dashboard-screen').classList.remove('active');
+    document.getElementById('withdraw-screen').classList.add('active');
+    document.getElementById('wd-balance').textContent = formatMoney(balance);
+  }
+
+  // ===== SIDE MENU =====
+  function openMenu() {
+    document.getElementById('side-menu').classList.add('open');
+    document.getElementById('side-overlay').classList.add('show');
+  }
+  function closeMenu() {
+    document.getElementById('side-menu').classList.remove('open');
+    document.getElementById('side-overlay').classList.remove('show');
+  }
+
+  // ===== PASSWORD CHANGE =====
+  function openPasswordModal() {
+    document.getElementById('password-modal').classList.add('show');
+    document.getElementById('current-pass').value = '';
+    document.getElementById('new-pass').value = '';
+    document.getElementById('confirm-pass').value = '';
+  }
+  function closePasswordModal() {
+    document.getElementById('password-modal').classList.remove('show');
+  }
+  function changePassword() {
+    const cur = document.getElementById('current-pass').value;
+    const neu = document.getElementById('new-pass').value;
+    const conf = document.getElementById('confirm-pass').value;
+
+    if (cur !== currentPassword) {
+      showToast('Current password is wrong', true);
+      return;
+    }
+    if (neu.length < 2) {
+      showToast('New password too short', true);
+      return;
+    }
+    if (neu !== conf) {
+      showToast('Passwords do not match', true);
+      return;
+    }
+    currentPassword = neu;
+    saveState();
+    closePasswordModal();
+    showToast('Password updated successfully');
+    addNotification('Password was changed');
+  }
+
+  function logout() {
+    closeMenu();
+    document.getElementById('dashboard-screen').classList.remove('active');
+    document.getElementById('withdraw-screen').classList.remove('active');
+    document.getElementById('login-screen').classList.add('active');
+    document.getElementById('user-id').value = '';
+    document.getElementById('password').value = '';
+    showToast('Logged out');
+  }
+
+  // Init badge on load
+  updateBadge();
+</script>
+</body>
+  </html>
